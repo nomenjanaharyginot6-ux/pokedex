@@ -70,3 +70,17 @@ body {
   text-transform: capitalize;
   color: #ececec;
 }
+
+.search-bar {
+  display: block;
+  width: 100%;
+  max-width: 500px;
+  margin: 0 auto 30px auto;
+  padding: 12px 16px;
+  box-sizing: border-box;
+  background-color: #1a1a1a;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 10px;
+  font-size: 1rem;
+}
