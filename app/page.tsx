@@ -7,10 +7,17 @@ const API = "https://pokeapi.co/api/v2/pokemon";
 const IMG = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/";
 
 type Pokemon = { id: string; name: string };
+type Detail = {
+    height: number;
+    weight: number;
+    types: { type: { name: string } }[];
+};
 
 export default function Home() {
     const [pokemons, setPokemons] = useState<Pokemon[]>([]);
     const [search, setSearch] = useState("");
+    const [selected, setSelected] = useState<Pokemon | null>(null);
+    const [detail, setDetail] = useState<Detail | null>(null);
 
     useEffect(() => {
         fetch(`${API}?limit=100`)
@@ -26,6 +33,15 @@ export default function Home() {
             .catch(console.log);
     }, []);
 
+    function openPokemon(pokemon: Pokemon) {
+        setSelected(pokemon);
+        setDetail(null);
+        fetch(`${API}/${pokemon.id}`)
+            .then((res) => res.json())
+            .then(setDetail)
+            .catch(console.log);
+    }
+
     const filtered = pokemons.filter(
         (p) => p.name.includes(search.toLowerCase()) || p.id === search
     );
@@ -34,7 +50,7 @@ export default function Home() {
         <div className="container">
             <header className="header">
                 <h1>Pokédex</h1>
-                <p>The first 100 pokemons, straight from PokéAPI.</p>
+                <p>Les 100 premiers pokémons, directement depuis PokéAPI</p>
             </header>
 
             <input
@@ -46,7 +62,11 @@ export default function Home() {
 
             <div className="pokemon-grid">
                 {filtered.map((pokemon) => (
-                    <div key={pokemon.id} className="pokemon-card">
+                    <button
+                        key={pokemon.id}
+                        className="pokemon-card"
+                        onClick={() => openPokemon(pokemon)}
+                    >
                         <span className="pokemon-id">#{pokemon.id.padStart(3, "0")}</span>
                         <Image
                             src={`${IMG}${pokemon.id}.png`}
@@ -56,9 +76,32 @@ export default function Home() {
                             className="pokemon-image"
                         />
                         <h3 className="pokemon-name">{pokemon.name}</h3>
-                    </div>
+                    </button>
                 ))}
             </div>
+
+            {selected && (
+                <div className="modal-overlay" onClick={() => setSelected(null)}>
+                    <div className="modal" onClick={(e) => e.stopPropagation()}>
+                        <Image
+                            src={`${IMG}other/official-artwork/${selected.id}.png`}
+                            alt={selected.name}
+                            width={160}
+                            height={160}
+                        />
+                        <h2 className="pokemon-name">{selected.name}</h2>
+                        {detail ? (
+                            <>
+                                <p>Types : {detail.types.map((t) => t.type.name).join(", ")}</p>
+                                <p>Taille : {detail.height / 10} m</p>
+                                <p>Poids : {detail.weight / 10} kg</p>
+                            </>
+                        ) : (
+                            <p>Chargement...</p>
+                        )}
+                    </div>
+                </div>
+            )}
         </div>
     );
 }
